@@ -4,6 +4,8 @@ from flask import Flask, render_template, Response,jsonify,request,session
 # Whether uploading a video file  to our object detection model
 
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed
+import secrets
 
 
 from wtforms import FileField, SubmitField,StringField,DecimalRangeField,IntegerRangeField
@@ -20,7 +22,9 @@ import cv2
 from YOLO_Video import video_detection
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = 'vinayak'
+# Anahtar koda yazılmaz; verilmezse her açılışta rastgele üretilir.
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024
 app.config['UPLOAD_FOLDER'] = 'static/files'
 
 
@@ -29,7 +33,7 @@ class UploadFileForm(FlaskForm):
     #We store the uploaded video file path in the FileField in the variable file
     #We have added validators to make sure the user inputs the video in the valid format  and user does upload the
     #video when prompted to do so
-    file = FileField("File",validators=[InputRequired()])
+    file = FileField("File",validators=[InputRequired(), FileAllowed(['mp4', 'avi', 'mov', 'mkv'], 'Yalnız video dosyası')])
     submit = SubmitField("Run")
 
 
@@ -89,4 +93,5 @@ def webapp():
     return Response(generate_frames_web(path_x=0), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Hata ayıklayıcı uzaktan kod çalıştırmaya izin verir; yalnız bilerek açılır.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')

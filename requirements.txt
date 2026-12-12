@@ -3,3 +3,5 @@ opencv-python
 flask
 requests
 huggingface_hub
+flask-wtf
+wtforms
